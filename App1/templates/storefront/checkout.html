@@ -1,0 +1,644 @@
+{% extends "storefront/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+/* CSS الديناميكي من إعدادات المتجر */
+:root {
+    --primary-color: {{ store.button_color|default:"#0d6efd" }};
+    --header-color: {{ store.header_color|default:"#2c3e50" }};
+    --footer-color: {{ store.footer_color|default:"#2c3e50" }};
+    --background-color: {{ store.background_color|default:"#f8f9fa" }};
+    --text-color: {{ store.text_color|default:"#333" }};
+    --theme-color: {{ store.theme_color|default:"#0d6efd" }};
+}
+
+body {
+    background-color: var(--background-color);
+    color: var(--text-color);
+    line-height: 1.8;
+    
+    {% if store.font_family == 'Tajawal' %}
+    font-family: 'Tajawal', sans-serif;
+    {% elif store.font_family == 'Almarai' %}
+    font-family: 'Almarai', sans-serif;
+    {% elif store.font_family == 'Cairo' %}
+    font-family: 'Cairo', sans-serif;
+    {% elif store.font_family == 'Changa' %}
+    font-family: 'Changa', sans-serif;
+    {% elif store.font_family == 'Lateef' %}
+    font-family: 'Lateef', serif;
+    {% elif store.font_family == 'Arial' or store.font_family == 'Helvetica' %}
+    font-family: Arial, Helvetica, sans-serif;
+    {% elif store.font_family == 'Times New Roman' %}
+    font-family: 'Times New Roman', Times, serif;
+    {% else %}
+    font-family: 'Tajawal', sans-serif;
+    {% endif %}
+}
+
+/* تطبيق الخط على جميع العناصر المهمة */
+h1, h2, h3, h4, h5, h6, .btn, .form-control, .card, .table, .alert, .badge, .form-label {
+    {% if store.font_family == 'Tajawal' %}
+    font-family: 'Tajawal', sans-serif;
+    {% elif store.font_family == 'Almarai' %}
+    font-family: 'Almarai', sans-serif;
+    {% elif store.font_family == 'Cairo' %}
+    font-family: 'Cairo', sans-serif;
+    {% elif store.font_family == 'Changa' %}
+    font-family: 'Changa', sans-serif;
+    {% elif store.font_family == 'Lateef' %}
+    font-family: 'Lateef', serif;
+    {% elif store.font_family == 'Arial' or store.font_family == 'Helvetica' %}
+    font-family: Arial, Helvetica, sans-serif;
+    {% elif store.font_family == 'Times New Roman' %}
+    font-family: 'Times New Roman', Times, serif;
+    {% else %}
+    font-family: 'Tajawal', sans-serif;
+    {% endif %}
+}
+
+.section-title {
+    color: var(--header-color);
+    font-size: 2.2rem;
+    font-weight: 700;
+    position: relative;
+    padding-bottom: 1rem;
+}
+
+.section-title::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 60px;
+    height: 3px;
+    background-color: var(--primary-color);
+    border-radius: 3px;
+}
+
+.card {
+    border: none;
+    border-radius: 16px;
+    background-color: white;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+    margin-bottom: 20px;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 45px rgba(0,0,0,0.15);
+}
+
+.card-header {
+    background: linear-gradient(135deg, var(--header-color), var(--theme-color)) !important;
+    color: white;
+    border: none;
+    border-radius: 16px 16px 0 0 !important;
+    padding: 20px;
+    font-weight: 600;
+}
+
+.card-header h5 {
+    margin: 0;
+    font-weight: 700;
+}
+
+.card-body {
+    padding: 25px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--button-color), var(--theme-color));
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1.1rem;
+    padding: 15px 30px;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    background: linear-gradient(135deg, var(--theme-color), var(--button-color));
+}
+
+.sticky-top {
+    z-index: 1000;
+    top: 120px;
+}
+
+.form-control, .form-select {
+    border-radius: 12px;
+    padding: 14px;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--theme-color);
+    box-shadow: 0 0 0 0.3rem rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+}
+
+.form-label {
+    font-weight: 600;
+    color: var(--text-color);
+    margin-bottom: 8px;
+    font-size: 1rem;
+}
+
+/* تخصيص الرسائل */
+.messages-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    max-width: 400px;
+}
+
+.alert {
+    border-radius: 12px;
+    border: none;
+    padding: 15px 20px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    font-weight: 500;
+}
+
+.alert-success {
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+    color: white;
+}
+
+.alert-danger {
+    background: linear-gradient(135deg, #f44336, #d32f2f);
+    color: white;
+}
+
+.alert-info {
+    background: linear-gradient(135deg, #2196F3, #1976D2);
+    color: white;
+}
+
+.alert-warning {
+    background: linear-gradient(135deg, #ff9800, #f57c00);
+    color: white;
+}
+
+/* البادجات */
+.badge {
+    background: linear-gradient(135deg, var(--theme-color), var(--button-color));
+    border-radius: 25px;
+    padding: 10px 20px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+/* تخصيص ملخص الطلب */
+.summary-card {
+    border-left: 4px solid var(--theme-color);
+}
+
+.product-item {
+    border-bottom: 2px solid #f8f9fa;
+    padding-bottom: 15px;
+    margin-bottom: 15px;
+}
+
+.product-item:last-child {
+    border-bottom: none;
+}
+
+.total-section {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    border-radius: 12px;
+    padding: 20px;
+    border: 2px solid var(--theme-color);
+}
+
+.text-primary {
+    color: var(--theme-color) !important;
+}
+
+.text-success {
+    color: #28a745 !important;
+}
+
+/* تخصيص radio buttons */
+.form-check-input {
+    width: 20px;
+    height: 20px;
+    margin-right: 10px;
+}
+
+.form-check-input:checked {
+    background-color: var(--theme-color);
+    border-color: var(--theme-color);
+}
+
+.form-check-label {
+    font-weight: 500;
+    color: var(--text-color);
+}
+
+/* تحسينات للواجهة العربية */
+.checkout-container {
+    min-height: 80vh;
+    padding: 30px 0;
+}
+
+/* تخصيص الأيقونات */
+.bi {
+    font-size: 1.2rem;
+    vertical-align: middle;
+}
+
+/* تأثيرات hover للبطاقات */
+.card:hover {
+    transform: translateY(-5px);
+    transition: transform 0.3s ease;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+}
+
+/* تخصيص الأزرار */
+.btn-close {
+    filter: invert(1);
+}
+
+/* تخصيص الحقول الإلزامية */
+.text-danger {
+    color: #dc3545 !important;
+}
+
+/* تحسين المسافات */
+.mb-3 {
+    margin-bottom: 1.2rem !important;
+}
+
+.mb-4 {
+    margin-bottom: 1.8rem !important;
+}
+
+.mb-5 {
+    margin-bottom: 2.5rem !important;
+}
+
+/* تخصيص الوسوم الصغيرة */
+.text-muted {
+    color: #6c757d !important;
+    font-size: 0.9rem;
+}
+
+/* تحسين الظلال */
+.shadow-sm {
+    box-shadow: 0 2px 15px rgba(0,0,0,0.08) !important;
+}
+
+/* تخصيص الخطوط للأرقام */
+.fw-bold {
+    font-weight: 700 !important;
+}
+
+.fs-5 {
+    font-size: 1.25rem !important;
+}
+
+/* تحسين الاستجابة للشاشات الصغيرة */
+@media (max-width: 768px) {
+    .checkout-container {
+        padding: 20px 0;
+    }
+    
+    .section-title {
+        font-size: 1.8rem;
+    }
+    
+    .card-body {
+        padding: 20px;
+    }
+    
+    .btn-primary {
+        padding: 12px 25px;
+        font-size: 1rem;
+    }
+    
+    .messages-container {
+        left: 20px;
+        right: 20px;
+        max-width: none;
+    }
+    
+    .sticky-top {
+        position: relative;
+        top: 0;
+    }
+}
+
+/* تحسين مظهر الحقول عند الخطأ */
+.is-invalid {
+    border-color: #dc3545 !important;
+    box-shadow: 0 0 0 0.3rem rgba(220, 53, 69, 0.15) !important;
+}
+
+.is-valid {
+    border-color: #28a745 !important;
+    box-shadow: 0 0 0 0.3rem rgba(40, 167, 69, 0.15) !important;
+}
+
+.invalid-feedback {
+    color: #dc3545;
+    font-weight: 500;
+    font-size: 0.9rem;
+    margin-top: 5px;
+}
+
+/* تخصيص التدرجات اللونية */
+.gradient-bg {
+    background: linear-gradient(135deg, var(--theme-color), var(--button-color));
+}
+
+/* تحسين مظهر الأقسام */
+hr {
+    border-color: var(--theme-color);
+    opacity: 0.3;
+    margin: 20px 0;
+}
+
+/* تخصيص إضافي للخطوط */
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 700;
+    color: var(--header-color);
+}
+
+/* تخصيص النصوص */
+p, span, div {
+    color: var(--text-color);
+}
+
+/* تخصيع الخلفيات */
+.bg-light {
+    background-color: var(--background-color) !important;
+}
+</style>
+
+<div class="checkout-container">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="d-flex justify-content-between align-items-center mb-5">
+                    <h1 class="section-title">
+                        <i class="bi bi-bag-check me-3"></i>إتمام الشراء
+                    </h1>
+                    <span class="badge">الخطوة النهائية</span>
+                </div>
+
+                <!-- عرض رسائل النظام -->
+                {% if messages %}
+                <div class="messages-container">
+                    {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                        <i class="bi {% if message.tags == 'success' %}bi-check-circle{% elif message.tags == 'error' %}bi-exclamation-circle{% else %}bi-info-circle{% endif %} me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <form method="post" class="needs-validation" novalidate>
+                    {% csrf_token %}
+                    
+                    <!-- معلومات الشحن -->
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-geo-alt me-2"></i>معلومات التوصيل</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">العنوان الكامل <span class="text-danger">*</span></label>
+                                    <input type="text" name="shipping_address" class="form-control" required>
+                                    <div class="invalid-feedback">يرجى إدخال العنوان</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">المدينة <span class="text-danger">*</span></label>
+                                    <input type="text" name="shipping_city" class="form-control" required>
+                                    <div class="invalid-feedback">يرجى إدخال المدينة</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">المنطقة <span class="text-danger">*</span></label>
+                                    <input type="text" name="shipping_country" class="form-control" required>
+                                    <div class="invalid-feedback">يرجى إدخال المنطقة</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- معلومات العميل -->
+                    <div class="card shadow-sm mt-4">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-person me-2"></i>معلومات التواصل</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if is_guest %}
+                            <div class="mb-4">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="action" id="guest_checkout" 
+                                           value="guest_checkout" checked>
+                                    <label class="form-check-label" for="guest_checkout">متابعة كزائر</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="action" id="create_account" 
+                                           value="create_account">
+                                    <label class="form-check-label" for="create_account">إنشاء حساب جديد</label>
+                                </div>
+                            </div>
+
+                            <div id="guestFields">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">البريد الإلكتروني <span class="text-danger">*</span></label>
+                                        <input type="email" name="guest_email" class="form-control" 
+                                               value="{{ guest_email }}" required>
+                                        <div class="invalid-feedback">يرجى إدخال البريد الإلكتروني</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">الاسم الكامل <span class="text-danger">*</span></label>
+                                        <input type="text" name="guest_name" class="form-control" 
+                                               value="{{ guest_name }}" required>
+                                        <div class="invalid-feedback">يرجى إدخال الاسم الكامل</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">رقم الجوال <span class="text-danger">*</span></label>
+                                        <input type="tel" name="guest_phone" class="form-control" 
+                                               value="{{ guest_phone }}" required>
+                                        <div class="invalid-feedback">يرجى إدخال رقم الجوال</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="accountFields" style="display: none;">
+                                <div class="alert alert-info mb-4">
+                                    <i class="bi bi-info-circle me-2"></i>
+                                    سيتم إنشاء حساب لك تلقائياً باستخدام البريد الإلكتروني الذي أدخلته
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">كلمة المرور <span class="text-danger">*</span></label>
+                                        <input type="password" name="password" class="form-control" id="accountPassword">
+                                        <div class="invalid-feedback">يرجى إدخال كلمة المرور</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">تأكيد كلمة المرور <span class="text-danger">*</span></label>
+                                        <input type="password" name="confirm_password" class="form-control" id="accountConfirmPassword">
+                                        <div class="invalid-feedback">يرجى تأكيد كلمة المرور</div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle me-2"></i>
+                                مسجل دخول كـ <strong>{{ customer.email }}</strong>
+                            </div>
+                            <input type="hidden" name="action" value="customer_checkout">
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- طرق الدفع والشحن (مخفية) -->
+                    <input type="hidden" name="payment_method" value="cash">
+                    <input type="hidden" name="shipping_method" value="standard">
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 py-3 mt-4">
+                        <i class="bi bi-check-circle me-2"></i>تأكيد الطلب
+                    </button>
+                </form>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card shadow-sm sticky-top summary-card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-receipt me-2"></i>ملخص الطلب</h5>
+                    </div>
+                    <div class="card-body">
+                        {% for item in cart.items.all %}
+                        <div class="d-flex justify-content-between align-items-center mb-3 product-item">
+                            <div>
+                                <small class="fw-bold">{{ item.product.name }}</small>
+                                <br>
+                                <small class="text-muted">{{ item.quantity }} × {{ item.product.price }} {{ store.Used_currency }}</small>
+                            </div>
+                            <span class="fw-bold">{{ item.get_total_price }} {{ store.Used_currency }}</span>
+                        </div>
+                        {% endfor %}
+                        
+                        <hr>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>المجموع الفرعي:</span>
+                            <span class="fw-bold">{{ subtotal }} {{ store.Used_currency }}</span>
+                        </div>
+                        {% if discount > 0 %}
+                        <div class="d-flex justify-content-between mb-2 text-success">
+                            <span>الخصم:</span>
+                            <span class="fw-bold">-{{ discount }} {{ store.Used_currency }}</span>
+                        </div>
+                        {% endif %}
+                        <hr>
+                        <div class="d-flex justify-content-between fs-5 fw-bold text-primary total-section">
+                            <span>الإجمالي:</span>
+                            <span>{{ total }} {{ store.Used_currency }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // تبديل بين الزائر وإنشاء حساب
+    const guestCheckout = document.getElementById('guest_checkout');
+    const createAccount = document.getElementById('create_account');
+    const guestFields = document.getElementById('guestFields');
+    const accountFields = document.getElementById('accountFields');
+
+    if (guestCheckout && createAccount && guestFields && accountFields) {
+        function toggleCheckoutFields() {
+            if (guestCheckout.checked) {
+                guestFields.style.display = 'block';
+                accountFields.style.display = 'none';
+                // جعل حقول الزائر مطلوبة
+                guestFields.querySelectorAll('input').forEach(input => {
+                    input.required = true;
+                });
+                // إزالة الشرط المطلوب من حقول الحساب
+                accountFields.querySelectorAll('input').forEach(input => {
+                    input.required = false;
+                });
+            } else {
+                guestFields.style.display = 'block';
+                accountFields.style.display = 'block';
+                // جعل جميع الحقول مطلوبة
+                guestFields.querySelectorAll('input').forEach(input => {
+                    input.required = true;
+                });
+                accountFields.querySelectorAll('input').forEach(input => {
+                    input.required = true;
+                });
+            }
+        }
+
+        guestCheckout.addEventListener('change', toggleCheckoutFields);
+        createAccount.addEventListener('change', toggleCheckoutFields);
+        toggleCheckoutFields(); // التهيئة الأولية
+    }
+
+    // التحقق من صحة النموذج
+    const forms = document.querySelectorAll('.needs-validation');
+    forms.forEach(form => {
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+                
+                // إظهار رسائل الخطأ للحقول المطلوبة
+                const requiredFields = form.querySelectorAll('[required]');
+                requiredFields.forEach(field => {
+                    if (!field.value.trim()) {
+                        field.classList.add('is-invalid');
+                    }
+                });
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+
+    // إزالة رسائل الخطأ عند الكتابة
+    const inputs = document.querySelectorAll('input, select');
+    inputs.forEach(input => {
+        input.addEventListener('input', function() {
+            if (this.value.trim()) {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+            } else {
+                this.classList.remove('is-valid');
+            }
+        });
+    });
+
+    // إغلاق رسائل التنبيه تلقائياً بعد 5 ثوان
+    setTimeout(function() {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            const bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
+        });
+    }, 5000);
+});
+</script>
+{% endblock %}
+{% endblock %}

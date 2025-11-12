@@ -1,0 +1,324 @@
+{% extends "storefront/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+.login-container {
+    min-height: 70vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, {{ store.background_color|default:'#f8f9fa' }} 0%, #e9ecef 100%);
+    padding: 40px 0;
+}
+
+.login-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+    overflow: hidden;
+    width: 100%;
+    max-width: 400px;
+    border: 2px solid {{ store.theme_color|default:'#4e73df' }}20;
+}
+
+.login-header {
+    background: linear-gradient(135deg, {{ store.header_color|default:'#2c3e50' }} 0%, {{ store.theme_color|default:'#4e73df' }} 100%);
+    color: white;
+    padding: 30px;
+    text-align: center;
+}
+
+.login-header h2 {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1.8rem;
+    font-family: '{{ store.font_family|default:"Tajawal" }}', sans-serif;
+}
+
+.store-logo {
+    max-height: 60px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+}
+
+.login-body {
+    padding: 30px;
+}
+
+.alert {
+    border-radius: 10px;
+    border: none;
+    margin-bottom: 20px;
+    font-family: '{{ store.font_family|default:"Tajawal" }}', sans-serif;
+}
+
+.alert-danger {
+    background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+    color: #721c24;
+}
+
+.alert-success {
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    color: #155724;
+}
+
+.alert-info {
+    background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+    color: #0c5460;
+}
+
+.form-label {
+    font-weight: 600;
+    color: {{ store.text_color|default:'#495057' }};
+    margin-bottom: 8px;
+    font-family: '{{ store.font_family|default:"Tajawal" }}', sans-serif;
+}
+
+.form-control {
+    border-radius: 12px;
+    padding: 12px 16px;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s ease;
+    font-family: '{{ store.font_family|default:"Tajawal" }}', sans-serif;
+}
+
+.form-control:focus {
+    border-color: {{ store.theme_color|default:'#4e73df' }};
+    box-shadow: 0 0 0 0.3rem {{ store.theme_color|default:'#4e73df' }}20;
+}
+
+.btn-login {
+    background: linear-gradient(135deg, {{ store.button_color|default:'#4e73df' }} 0%, {{ store.theme_color|default:'#224abe' }} 100%);
+    border: none;
+    border-radius: 12px;
+    padding: 12px;
+    font-weight: 600;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+    width: 100%;
+    font-family: '{{ store.font_family|default:"Tajawal" }}', sans-serif;
+}
+
+.btn-login:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px {{ store.theme_color|default:'#4e73df' }}40;
+    background: linear-gradient(135deg, {{ store.theme_color|default:'#224abe' }} 0%, {{ store.button_color|default:'#4e73df' }} 100%);
+}
+
+.login-links {
+    text-align: center;
+    margin-top: 20px;
+    font-family: '{{ store.font_family|default:"Tajawal" }}', sans-serif;
+}
+
+.login-links a {
+    color: {{ store.theme_color|default:'#4e73df' }};
+    text-decoration: none;
+    transition: color 0.3s ease;
+    font-weight: 500;
+}
+
+.login-links a:hover {
+    color: {{ store.button_color|default:'#224abe' }};
+    text-decoration: underline;
+}
+
+.password-toggle {
+    position: relative;
+}
+
+.password-toggle-icon {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #6c757d;
+    transition: color 0.3s ease;
+}
+
+.password-toggle-icon:hover {
+    color: {{ store.theme_color|default:'#4e73df' }};
+}
+
+.form-check-label {
+    font-family: '{{ store.font_family|default:"Tajawal" }}', sans-serif;
+    color: {{ store.text_color|default:'#495057' }};
+}
+
+/* تحسينات للاستجابة */
+@media (max-width: 576px) {
+    .login-container {
+        padding: 20px;
+        background: {{ store.background_color|default:'#f8f9fa' }};
+    }
+    
+    .login-card {
+        margin: 0;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+    
+    .login-header {
+        padding: 20px;
+    }
+    
+    .login-body {
+        padding: 20px;
+    }
+}
+
+/* تأثيرات للواجهة */
+.login-card {
+    animation: slideUp 0.5s ease;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* تحسينات إضافية */
+.invalid-feedback {
+    font-family: '{{ store.font_family|default:"Tajawal" }}', sans-serif;
+    font-size: 0.9rem;
+}
+
+.form-check-input:checked {
+    background-color: {{ store.theme_color|default:'#4e73df' }};
+    border-color: {{ store.theme_color|default:'#4e73df' }};
+}
+
+/* تخصيص الخطوط */
+body {
+    font-family: '{{ store.font_family|default:"Tajawal" }}', sans-serif;
+    color: {{ store.text_color|default:'#333' }};
+}
+
+/* تحسين المظهر العام */
+.login-container {
+    font-family: '{{ store.font_family|default:"Tajawal" }}', sans-serif;
+}
+</style>
+
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-header">
+            {% if store.logo %}
+            <img src="{{ store.logo.url }}" alt="{{ store.Store_Name }}" class="store-logo">
+            {% endif %}
+            <h2>تسجيل الدخول</h2>
+            <p class="mb-0">مرحباً بك في {{ store.Store_Name }}</p>
+        </div>
+        
+        <div class="login-body">
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% else %}info{% endif %}">
+                    <i class="bi {% if message.tags == 'error' %}bi-exclamation-circle{% elif message.tags == 'success' %}bi-check-circle{% else %}bi-info-circle{% endif %} me-2"></i>
+                    {{ message }}
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post" class="needs-validation" novalidate>
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label for="email" class="form-label">البريد الإلكتروني</label>
+                    <input type="email" class="form-control" id="email" name="email" 
+                           value="{{ form.email.value|default:'' }}" required
+                           placeholder="أدخل بريدك الإلكتروني">
+                    <div class="invalid-feedback">يرجى إدخال البريد الإلكتروني</div>
+                </div>
+                
+                <div class="mb-3 password-toggle">
+                    <label for="password" class="form-label">كلمة المرور</label>
+                    <input type="password" class="form-control" id="password" name="password" required
+                           placeholder="أدخل كلمة المرور">
+                    <span class="password-toggle-icon" onclick="togglePassword()">
+                        <i class="bi bi-eye"></i>
+                    </span>
+                    <div class="invalid-feedback">يرجى إدخال كلمة المرور</div>
+                </div>
+                
+                <div class="mb-3 form-check">
+                    <input type="checkbox" class="form-check-input" id="remember" name="remember">
+                    <label class="form-check-label" for="remember">تذكرني</label>
+                </div>
+                
+                <button type="submit" class="btn btn-login mb-3">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>تسجيل الدخول
+                </button>
+                
+                <div class="login-links">
+                    <a href="{% url 'storefront:signup' store_slug=store.slug %}">إنشاء حساب جديد</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// تبديل إظهار/إخفاء كلمة المرور
+function togglePassword() {
+    const passwordInput = document.getElementById('password');
+    const toggleIcon = document.querySelector('.password-toggle-icon i');
+    
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        toggleIcon.classList.remove('bi-eye');
+        toggleIcon.classList.add('bi-eye-slash');
+    } else {
+        passwordInput.type = 'password';
+        toggleIcon.classList.remove('bi-eye-slash');
+        toggleIcon.classList.add('bi-eye');
+    }
+}
+
+// التحقق من صحة النموذج
+document.addEventListener('DOMContentLoaded', function() {
+    const forms = document.querySelectorAll('.needs-validation');
+    
+    forms.forEach(form => {
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+    
+    // إضافة تأثيرات للحقول
+    const inputs = document.querySelectorAll('.form-control');
+    inputs.forEach(input => {
+        input.addEventListener('focus', function() {
+            this.style.borderColor = '{{ store.theme_color|default:"#4e73df" }}';
+        });
+        
+        input.addEventListener('blur', function() {
+            if (!this.value) {
+                this.style.borderColor = '#e9ecef';
+            }
+        });
+    });
+});
+
+// إغلاق الرسائل تلقائياً بعد 5 ثوان
+setTimeout(function() {
+    const alerts = document.querySelectorAll('.alert');
+    alerts.forEach(alert => {
+        alert.style.opacity = '0';
+        alert.style.transition = 'opacity 0.5s ease';
+        setTimeout(() => alert.remove(), 500);
+    });
+}, 5000);
+</script>
+{% endblock %}

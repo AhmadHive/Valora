@@ -1,0 +1,108 @@
+{% extends "cp/base.html" %}
+{% block page_title %}
+<i class="bi bi-person me-2"></i>تفاصيل العميل: {{ customer.name }}
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="cp-card mb-4">
+            <div class="card-body text-center">
+                <div class="customer-avatar mb-3">
+                    <i class="bi bi-person-circle display-4 text-muted"></i>
+                </div>
+                <h4>{{ customer.name }}</h4>
+                <p class="text-muted">{{ customer.email }}</p>
+                <p>{{ customer.phone|default:"لا يوجد هاتف" }}</p>
+                
+                <div class="d-grid gap-2">
+                    <a href="mailto:{{ customer.email }}" class="btn btn-outline-primary">
+                        <i class="bi bi-envelope me-1"></i> إرسال بريد
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="cp-card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">إحصائيات العميل</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>عدد الطلبات:</span>
+                    <strong>{{ customer_stats.total_orders }}</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>إجمالي المشتريات:</span>
+                    <strong>{{ customer_stats.total_spent }} {{ store.Used_currency }}</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>متوسط قيمة الطلب:</span>
+                    <strong>{{ customer_stats.avg_order_value|floatformat:2 }} {{ store.Used_currency }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="cp-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">طلبات العميل</h5>
+                <a href="{% url 'cp:customer_orders_export' store.slug customer.pk %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-download me-1"></i> تصدير
+                </a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>رقم الطلب</th>
+                                <th>التاريخ</th>
+                                <th>الحالة</th>
+                                <th>المبلغ</th>
+                                <th>طريقة الدفع</th>
+                                <th width="80" class="text-center">الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                            <tr>
+                                <td class="fw-medium">#{{ order.id }}</td>
+                                <td>{{ order.created_at|date:"Y-m-d" }}</td>
+                                <td>
+                                    {% if order.status == 'delivered' %}
+                                    <span class="badge badge-delivered">تم التسليم</span>
+                                    {% elif order.status == 'shipped' %}
+                                    <span class="badge badge-shipped">شحن</span>
+                                    {% elif order.status == 'processing' %}
+                                    <span class="badge badge-pending">قيد المعالجة</span>
+                                    {% elif order.status == 'cancelled' %}
+                                    <span class="badge badge-cancelled">ملغي</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">{{ order.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="fw-bold">{{ order.total_price }} {{ store.Used_currency }}</td>
+                                <td>{{ order.payment_method|default:"—" }}</td>
+                                <td class="text-center">
+                                    <a class="btn btn-sm btn-outline-primary" href="{% url 'cp:order_detail' store.slug order.pk %}">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    لا توجد طلبات لهذا العميل
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

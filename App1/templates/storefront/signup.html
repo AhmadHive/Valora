@@ -1,0 +1,45 @@
+{% extends "storefront/base.html" %}
+{% block content %}
+<h2>التسجيل في {{ store.name }}</h2>
+
+{% if checkout_redirect %}
+<div class="alert alert-info">
+    <i class="bi bi-info-circle me-2"></i>
+    أنت تقوم بإنشاء حساب لإكمال عملية الشراء. سيتم نقل طلبك تلقائياً بعد إنشاء الحساب.
+</div>
+{% endif %}
+
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-danger">{{ message }}</div>
+  {% endfor %}
+{% endif %}
+
+<form method="post">
+    {% csrf_token %}
+    
+    <div class="mb-3">
+        <label class="form-label">الاسم الكامل</label>
+        <input type="text" name="name" class="form-control" required value="{% if guest_name %}{{ guest_name }}{% endif %}">
+    </div>
+    
+    <div class="mb-3">
+        <label class="form-label">البريد الإلكتروني</label>
+        <input type="email" name="email" class="form-control" required value="{% if email %}{{ email }}{% endif %}">
+    </div>
+    
+    <div class="mb-3">
+        <label class="form-label">كلمة المرور</label>
+        <input type="password" name="password" class="form-control" required>
+    </div>
+    
+    <div class="mb-3">
+        <label class="form-label">تأكيد كلمة المرور</label>
+        <input type="password" name="confirm_password" class="form-control" required>
+    </div>
+    
+    <button type="submit" class="btn btn-primary">إنشاء الحساب</button>
+</form>
+
+<p>لديك حساب بالفعل؟ <a href="{% url 'storefront:store_login' store_slug=store.slug %}">تسجيل الدخول</a></p>
+{% endblock %}

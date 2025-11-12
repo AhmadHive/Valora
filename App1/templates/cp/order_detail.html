@@ -1,0 +1,308 @@
+{% extends "cp/base.html" %}
+{% block page_title %}
+<i class="bi bi-cart me-2"></i>تفاصيل الطلب #{{ order.order_number }}
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">عناصر الطلب</h5>
+                <span class="badge bg-{% if order.is_paid %}success{% else %}warning{% endif %}">
+                    {% if order.is_paid %}مدفوع{% else %}غير مدفوع{% endif %}
+                </span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>المنتج</th>
+                                <th width="100">السعر</th>
+                                <th width="80">الكمية</th>
+                                <th width="100">المجموع</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        {% if item.product.image %}
+                                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" 
+                                             class="product-thumb me-3" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
+                                        {% else %}
+                                        <div class="product-thumb bg-light text-muted d-flex align-items-center justify-content-center me-3"
+                                             style="width: 60px; height: 60px; border-radius: 8px;">
+                                            <i class="bi bi-image" style="font-size: 1.5rem;"></i>
+                                        </div>
+                                        {% endif %}
+                                        <div>
+                                            <div class="fw-bold">{{ item.product.name }}</div>
+                                            <small class="text-muted">SKU: {{ item.product.sku|default:"غير متوفر" }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ item.price }} {{ currency }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td class="fw-bold">{{ item.get_total_price }} {{ currency }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <td colspan="3" class="text-end fw-bold">المجموع الفرعي:</td>
+                                <td class="fw-bold">{{ order.get_subtotal }} {{ currency }}</td>
+                            </tr>
+                            {% if order.discount > 0 %}
+                            <tr>
+                                <td colspan="3" class="text-end fw-bold">الخصم:</td>
+                                <td class="fw-bold text-danger">-{{ order.discount }} {{ currency }}</td>
+                            </tr>
+                            {% endif %}
+                            <tr>
+                                <td colspan="3" class="text-end fw-bold">تكلفة الشحن:</td>
+                                <td class="fw-bold">{{ order.shipping_cost }} {{ currency }}</td>
+                            </tr>
+                            <tr class="table-primary">
+                                <td colspan="3" class="text-end fw-bold">الإجمالي النهائي:</td>
+                                <td class="fw-bold">{{ order.total_price }} {{ currency }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">تحديث حالة الطلب</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'cp:order_update_status' store.slug order.pk %}">
+                    {% csrf_token %}
+                    <div class="row align-items-end">
+                        <div class="col-md-8">
+                            <div class="form-group">
+                                <label class="form-label">حالة الطلب:</label>
+                                {{ status_form.status }}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-check-circle me-1"></i>
+                                تحديث الحالة
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- معلومات العميل -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">معلومات العميل</h5>
+            </div>
+            <div class="card-body">
+                {% if order.customer %}
+                <!-- عميل مسجل -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold">الاسم:</label>
+                    <p class="mb-0">{{ order.customer.name }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">البريد الإلكتروني:</label>
+                    <p class="mb-0">{{ order.customer.email }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">رقم الهاتف:</label>
+                    <p class="mb-0">{{ order.customer.phone|default:"غير متوفر" }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">نوع العميل:</label>
+                    <p class="mb-0"><span class="badge bg-info">عميل مسجل</span></p>
+                </div>
+                {% else %}
+                <!-- زائر -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold">الاسم:</label>
+                    <p class="mb-0">{{ order.guest_name|default:"زائر" }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">البريد الإلكتروني:</label>
+                    <p class="mb-0">{{ order.guest_email|default:"غير متوفر" }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">رقم الهاتف:</label>
+                    <p class="mb-0">{{ order.guest_phone|default:"غير متوفر" }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">نوع العميل:</label>
+                    <p class="mb-0"><span class="badge bg-warning">زائر</span></p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- معلومات الشحن -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">معلومات الشحن</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">طريقة الشحن:</label>
+                    <p class="mb-0">{{ order.shipping_method|default:"غير محددة" }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">طريقة الدفع:</label>
+                    <p class="mb-0">{{ order.payment_method|default:"غير محددة" }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">العنوان:</label>
+                    <p class="mb-0">{{ order.shipping_address|default:"غير متوفر" }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">المدينة:</label>
+                    <p class="mb-0">{{ order.shipping_city|default:"غير متوفر" }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">البلد:</label>
+                    <p class="mb-0">{{ order.shipping_country|default:"غير متوفر" }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- معلومات الطلب -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">معلومات الطلب</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">رقم الطلب:</label>
+                    <p class="mb-0">{{ order.order_number }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">تاريخ الطلب:</label>
+                    <p class="mb-0">{{ order.created_at|date:"Y-m-d H:i" }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">حالة الطلب:</label>
+                    <p class="mb-0">
+                        <span class="badge bg-{% if order.status == 'delivered' %}success{% elif order.status == 'cancelled' %}danger{% else %}warning{% endif %}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">ملاحظات:</label>
+                    <p class="mb-0">{{ order.notes|default:"لا توجد ملاحظات" }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- حالة الدفع -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">حالة الدفع</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">الحالة الحالية:</label>
+                    <p class="mb-0">
+                        {% if order.is_paid %}
+                        <span class="badge bg-success">مدفوع</span>
+                        {% else %}
+                        <span class="badge bg-warning">غير مدفوع</span>
+                        {% endif %}
+                    </p>
+                </div>
+                
+                <form method="post" action="{% url 'cp:update_order_payment' store.slug order.id %}">
+                    {% csrf_token %}
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="is_paid" name="is_paid" 
+                               {% if order.is_paid %}checked{% endif %} onchange="this.form.submit()">
+                        <label class="form-check-label" for="is_paid">
+                            وضع علامة كمدفوع
+                        </label>
+                    </div>
+                </form>
+                
+                <form method="post" action="{% url 'cp:mark_order_paid' store.slug order.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="bi bi-check-circle me-1"></i>
+                        وضع علامة مدفوع
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- إضافة ملاحظة -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">إضافة ملاحظة</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'cp:add_order_note' store.slug order.pk %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">ملاحظة:</label>
+                        <textarea name="note" class="form-control" rows="3" placeholder="أضف ملاحظة هنا..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-save me-1"></i>
+                        حفظ الملاحظة
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.product-thumb {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #e9ecef;
+    border-radius: 12px 12px 0 0 !important;
+}
+
+.table th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+}
+
+.badge {
+    font-size: 0.85em;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #495057;
+}
+
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+}
+</style>
+{% endblock %}

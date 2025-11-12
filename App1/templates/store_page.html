@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ store.Store_Name }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: {{ store.background_color|default:"#f9f9f9" }};
+            font-family: {{ store.font_family|default:"Arial, sans-serif" }};
+            color: {{ store.text_color|default:"#333333" }};
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: {{ store.header_color|default:"#2c3e50" }};
+            padding: 25px 20px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-top: 10px;
+            color: #fff;
+            font-weight: 700;
+        }
+
+        img.logo {
+            display: block;
+            margin: 0 auto 10px;
+            {% if store.logo_size == "small" %}
+                max-width: 80px;
+            {% elif store.logo_size == "medium" %}
+                max-width: 150px;
+            {% elif store.logo_size == "large" %}
+                max-width: 250px;
+            {% else %}
+                max-width: 150px;
+            {% endif %}
+            height: auto;
+        }
+
+        main {
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        main h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: {{ store.text_color|default:"#333333" }};
+        }
+
+        main p {
+            font-size: 1.2rem;
+            margin-bottom: 35px;
+            color: #555;
+        }
+
+        a.button {
+            background-color: {{ store.button_color|default:"#007BFF" }};
+            display: inline-block;
+            padding: 14px 35px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            border-radius: 35px;
+            text-decoration: none;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+            transition: all 0.3s ease-in-out;
+        }
+
+        a.button:hover {
+            background-color: #0056b3;
+            transform: translateY(-3px);
+        }
+
+        footer {
+            background-color: {{ store.footer_color|default:"#2c3e50" }};
+            padding: 20px;
+            text-align: center;
+            margin-top: 50px;
+            color: #fff;
+            font-size: 0.95rem;
+            box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+            main h2 {
+                font-size: 1.6rem;
+            }
+            a.button {
+                padding: 12px 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        {% if store.logo %}
+            <img src="{{ store.logo.url }}" alt="Logo" class="logo">
+        {% endif %}
+        <h1>{{ store.Store_Name }}</h1>
+    </header>
+
+    <main>
+        <h2>Welcome to {{ store.Store_Name }}</h2>
+        <p>Specialized in {{ store.field }}</p>
+        <a href="{% url 'storefront:home' store_slug=store.slug %}" class="button">Shop Now</a>
+    </main>
+
+    <footer>
+        <p>Contact: {{ store.Market_Email }} | Phone: {{ store.country_code|default:"+" }} {{ store.phone }}</p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,77 @@
+{% extends "cp/base.html" %}
+{% block page_title %}
+<i class="bi bi-tag me-2"></i>إدارة الماركات
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center">
+        <form method="get" class="d-flex">
+            <input type="text" name="search" class="form-control form-control-sm me-2" placeholder="بحث..." value="{{ search_query }}">
+            <button type="submit" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-search"></i>
+            </button>
+        </form>
+    </div>
+    <a href="{% url 'cp:brand_add' store.slug %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i> إضافة ماركة
+    </a>
+</div>
+
+<div class="cp-card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th width="50">#</th>
+                    <th>الصورة</th>
+                    <th>اسم الماركة</th>
+                    <th>عدد المنتجات</th>
+                    <th>الحالة</th>
+                    <th width="120" class="text-center">الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for brand in brands %}
+                <tr>
+                    <td class="fw-medium">{{ forloop.counter }}</td>
+                    <td>
+                        {% if brand.image %}
+                        <img src="{{ brand.image.url }}" alt="{{ brand.name }}" class="brand-thumb">
+                        {% else %}
+                        <div class="brand-thumb bg-light text-muted d-flex align-items-center justify-content-center">
+                            <i class="bi bi-image"></i>
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td class="fw-medium">{{ brand.name }}</td>
+                    <td>{{ brand.product_set.count }}</td>
+                    <td>
+                        {% if brand.is_active %}
+                        <span class="badge bg-success">نشط</span>
+                        {% else %}
+                        <span class="badge bg-secondary">غير نشط</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-center">
+                        <a class="btn btn-sm btn-outline-primary me-1" href="{% url 'cp:brand_edit' store.slug brand.pk %}">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <a class="btn btn-sm btn-outline-danger" href="{% url 'cp:brand_delete' store.slug brand.pk %}" onclick="return confirm('هل أنت متأكد من حذف هذه الماركة؟');">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">
+                        <i class="bi bi-tag display-4 d-block mb-2"></i>
+                        لا توجد ماركات مسجلة
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

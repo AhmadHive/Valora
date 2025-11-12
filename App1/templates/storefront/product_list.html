@@ -1,0 +1,41 @@
+{% extends "storefront/base.html" %}
+{% block title %}Products - {{ store.Store_Name }}{% endblock %}
+
+{% block content %}
+<h1 class="mb-4" style="color: {{ store.header_color }};">Products</h1>
+
+
+<div class="mb-4">
+  <a href="{% url 'storefront:product_list' store.slug %}" 
+     class="btn {% if not selected_category %}btn-custom{% else %}btn-outline-dark{% endif %} me-1 mb-1">
+     All
+  </a>
+  {% for cat in categories %}
+    <a href="?category={{ cat.id }}" 
+       class="btn {% if selected_category == cat.id|stringformat:'s' %}btn-custom{% else %}btn-outline-dark{% endif %} me-1 mb-1">
+       {{ cat.name }}
+    </a>
+  {% endfor %}
+</div>
+
+
+<div class="row">
+  {% for product in products %}
+  <div class="col-md-3 mb-4">
+    <div class="card h-100">
+      {% if product.image %}
+      <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+      {% endif %}
+      <div class="card-body">
+        <h5 class="card-title">{{ product.name }}</h5>
+        <p class="card-text text-muted">{{ product.short_description|truncatechars:60 }}</p>
+        <p class="fw-bold">{{ product.price }} {{ store.Used_currency }}</p>
+        <a href="{% url 'storefront:product_detail' store.slug product.id %}" class="btn-custom">View</a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+    <p>No products available in this category.</p>
+  {% endfor %}
+</div>
+{% endblock %}

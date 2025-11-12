@@ -1,0 +1,65 @@
+{% extends "storefront/base.html" %}
+{% block title %}طلب ناجح - {{ store.Store_Name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 text-center">
+            <div class="card shadow-sm border-0">
+                <div class="card-body py-5">
+                    <div class="mb-4">
+                        <div class="success-animation">
+                            <i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i>
+                        </div>
+                    </div>
+                    
+                    <h1 class="fw-bold text-success mb-3">تم تأكيد طلبك!</h1>
+                    <p class="lead mb-4">شكراً لثقتك بنا. تم استلام طلبك بنجاح وسيتم التواصل معك قريباً.</p>
+                    
+                    <div class="card bg-light mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title">معلومات الطلب</h5>
+                            <div class="row text-start">
+                                <div class="col-6">
+                                    <small class="text-muted">رقم الطلب:</small>
+                                    <br>
+                                    <strong>#{{ order.order_number }}</strong>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted">الإجمالي:</small>
+                                    <br>
+                                    <strong>{{ order.total_price }} {{ store.Used_currency }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'storefront:product_list' store.slug %}" class="btn btn-primary">
+                            <i class="bi bi-bag me-2"></i>العودة للتسوق
+                        </a>
+                    </div>
+
+                    <div class="mt-4">
+                        <small class="text-muted">
+                            سيتم التواصل معك خلال 24 ساعة لتأكيد التفاصيل.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.success-animation {
+    animation: bounce 0.6s ease-in-out;
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+    40% {transform: translateY(-20px);}
+    60% {transform: translateY(-10px);}
+}
+</style>
+{% endblock %}

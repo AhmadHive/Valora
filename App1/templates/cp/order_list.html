@@ -1,0 +1,72 @@
+{% extends "cp/base.html" %}
+{% block page_title %}
+<i class="bi bi-cart me-2"></i>إدارة الطلبات
+{% endblock %}
+
+{% block content %}
+<div class="cp-card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th width="70">رقم الطلب</th>
+                    <th>العميل</th>
+                    <th width="120">الحالة</th>
+                    <th width="100">الحالة المالية</th>
+                    <th width="120">المبلغ</th>
+                    <th width="120">التاريخ</th>
+                    <th width="100" class="text-center">الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in orders %}
+                <tr>
+                    <td class="fw-medium">#{{ o.id }}</td>
+                    <td>
+                        {% if o.customer %}
+                        {{ o.customer.name }}
+                        {% else %}
+                        <span class="text-muted">زائر: {{ o.guest_name|default:"—" }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if o.status == 'delivered' %}
+                        <span class="badge badge-delivered">تم التسليم</span>
+                        {% elif o.status == 'shipped' %}
+                        <span class="badge badge-shipped">شحن</span>
+                        {% elif o.status == 'processing' %}
+                        <span class="badge badge-pending">قيد المعالجة</span>
+                        {% elif o.status == 'cancelled' %}
+                        <span class="badge badge-cancelled">ملغي</span>
+                        {% else %}
+                        <span class="badge bg-secondary">{{ o.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if o.is_paid %}
+                        <span class="badge bg-success">مدفوع</span>
+                        {% else %}
+                        <span class="badge bg-warning">غير مدفوع</span>
+                        {% endif %}
+                    </td>
+                    <td class="fw-bold">{{ o.total_price }} {{ store.Used_currency }}</td>
+                    <td>{{ o.created_at|date:"Y-m-d" }}</td>
+                    <td class="text-center">
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'cp:order_detail' store.slug o.pk %}">
+                            <i class="bi bi-eye"></i> عرض
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        <i class="bi bi-cart display-4 d-block mb-2"></i>
+                        لا توجد طلبات بعد
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

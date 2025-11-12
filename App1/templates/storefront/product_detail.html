@@ -1,0 +1,108 @@
+{% extends "storefront/base.html" %}
+{% block title %}{{ product.name }} - {{ store.Store_Name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" class="img-fluid rounded-3 w-100" 
+                         alt="{{ product.name }}" style="max-height: 400px; object-fit: cover;">
+                    {% else %}
+                    <div class="bg-light rounded-3 d-flex align-items-center justify-content-center" 
+                         style="height: 400px;">
+                        <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="ps-lg-4">
+                <nav aria-label="breadcrumb" class="mb-3">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'storefront:product_list' store.slug %}">المنتجات</a></li>
+                        <li class="breadcrumb-item"><a href="#">{{ product.category.name|default:"عام" }}</a></li>
+                        <li class="breadcrumb-item active">{{ product.name }}</li>
+                    </ol>
+                </nav>
+
+                <h1 class="fw-bold mb-3">{{ product.name }}</h1>
+                
+                {% if product.short_description %}
+                <p class="lead text-muted mb-4">{{ product.short_description }}</p>
+                {% endif %}
+
+                <div class="d-flex align-items-center mb-4">
+                    <span class="h2 fw-bold text-primary mb-0">{{ product.price }} {{ store.Used_currency }}</span>
+                    {% if product.discount_price %}
+                    <span class="text-muted text-decoration-line-through ms-3 fs-5">{{ product.discount_price }} {{ store.Used_currency }}</span>
+                    <span class="badge bg-danger ms-2 fs-6">وفر {{ product.get_discount_percentage }}%</span>
+                    {% endif %}
+                </div>
+
+                {% if product.description %}
+                <div class="mb-4">
+                    <h5 class="mb-3">وصف المنتج</h5>
+                    <p class="text-muted">{{ product.description }}</p>
+                </div>
+                {% endif %}
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card bg-light border-0">
+                            <div class="card-body text-center">
+                                <i class="bi bi-truck text-primary fs-4 mb-2"></i>
+                                <h6>شحن لجميع المناطق</h6>
+                                <small class="text-muted">خدمة توصيل متاحة</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card bg-light border-0">
+                            <div class="card-body text-center">
+                                <i class="bi bi-shield-check text-primary fs-4 mb-2"></i>
+                                <h6>جودة مضمونة</h6>
+                                <small class="text-muted">منتجات أصلية</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="post" action="{% url 'storefront:add_to_cart' store.slug product.id %}" 
+                      class="needs-validation" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3 align-items-center mb-4">
+                        <div class="col-auto">
+                            <label class="form-label fw-bold">الكمية:</label>
+                        </div>
+                        <div class="col-auto">
+                            <input type="number" name="quantity" value="1" min="1" 
+                                   max="{{ product.stock_quantity }}" class="form-control" style="width: 100px;">
+                        </div>
+                        <div class="col-auto">
+                            <span class="text-muted">متوفر: {{ product.stock_quantity }} قطعة</span>
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-cart-plus me-2"></i>أضف إلى السلة
+                        </button>
+                    </div>
+                </form>
+
+                <div class="mt-4">
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle me-1"></i>
+                        SKU: {{ product.sku|default:"غير متوفر" }}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

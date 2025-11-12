@@ -1,0 +1,28 @@
+<!-- storefront/checkout_payment_fields.html -->
+<div class="payment-fields mt-4">
+    <h5>Payment & Shipping</h5>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Payment Method *</label>
+            <select name="payment_method" class="form-select" required>
+                <option value="">Select payment method</option>
+                <option value="Cash">Cash on Delivery</option>
+                <option value="Credit Card">Credit Card</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+            </select>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Shipping Method *</label>
+            <select name="shipping_method" class="form-select" required>
+                <option value="">Select shipping method</option>
+                <option value="Standard">Standard Delivery</option>
+                <option value="Express">Express Delivery</option>
+                <option value="Pickup">Store Pickup</option>
+            </select>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Shipping Cost ({{ store.Used_currency }})</label>
+            <input type="number" name="shipping_cost" class="form-control" value="0.00" step="0.01" required>
+        </div>
+    </div>
+</div>

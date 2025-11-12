@@ -1,0 +1,260 @@
+:root {
+    --primary-dark: #0f172a;
+    --accent: #27e9b5;
+    --primary-text: #f1f5f9;
+    --secondary-text: #94a3b8;
+    --secondary-bg: #1e293b;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: var(--primary-dark);
+    color: var(--primary-text);
+    padding: 20px;
+    transition: background-color 0.3s;
+}
+
+
+.login-card,
+.signup-card {
+    width: 100%;
+    max-width: 450px;
+    background: var(--secondary-bg);
+    border-radius: 20px;
+    padding: 40px 30px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+.login-card::before,
+.signup-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(39, 233, 181, 0.05) 0%, transparent 70%);
+    z-index: -1;
+}
+
+
+.login-card input,
+.signup-card input,
+.signup-card select,
+.signup-card textarea {
+    width: 100%;
+    padding: 15px 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    color: var(--primary-text);
+    font-size: 1rem;
+    outline: none;
+    margin-bottom: 20px;
+}
+
+.login-card input:focus,
+.signup-card input:focus,
+.signup-card select:focus,
+.signup-card textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(39, 233, 181, 0.2);
+}
+
+
+.login-card button,
+.signup-card button,
+.signup-card input[type="submit"] {
+    width: 100%;
+    padding: 15px 25px;
+    background: linear-gradient(to right, var(--accent), #2bc4a0);
+    border: none;
+    border-radius: 8px;
+    color: var(--primary-dark);
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.4s;
+}
+
+.login-card button:hover,
+.signup-card button:hover,
+.signup-card input[type="submit"]:hover {
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(101, 78, 163, 0.7);
+    }
+    70% {
+        transform: scale(1.05);
+        box-shadow: 0 0 0 15px rgba(101, 78, 163, 0);
+    }
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(101, 78, 163, 0);
+    }
+}
+
+
+p {
+    color: var(--accent);
+    margin-top: 15px;
+    text-align: center;
+}
+
+
+@media (max-width: 480px) {
+    .login-card,
+    .signup-card {
+        padding: 30px 20px;
+    }
+}
+
+
+.create_store {
+    width: 100%;
+    max-width: 550px;
+    background: var(--secondary-bg);
+    border-radius: 20px;
+    padding: 40px 30px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    margin: auto;
+    position: relative;
+    overflow: hidden;
+}
+
+.create_store::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(39, 233, 181, 0.05) 0%, transparent 70%);
+    z-index: -1;
+}
+
+.create_store input,
+.create_store select,
+.create_store textarea {
+    width: 100%;
+    padding: 15px 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    color: var(--primary-text);
+    font-size: 1rem;
+    outline: none;
+    margin-bottom: 20px;
+}
+
+.create_store input:focus,
+.create_store select:focus,
+.create_store textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(39, 233, 181, 0.2);
+}
+
+.create_store button,
+.create_store input[type="submit"] {
+    width: 100%;
+    padding: 15px 25px;
+    background: linear-gradient(to right, var(--accent), #2bc4a0);
+    border: none;
+    border-radius: 8px;
+    color: var(--primary-dark);
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.4s;
+}
+
+.create_store button:hover,
+.create_store input[type="submit"]:hover {
+    animation: pulse 1.5s infinite;
+}
+
+.create_store h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: var(--accent);
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+
+.create_store select {
+    background-color: var(--secondary-bg);
+    color: var(--primary-text);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    appearance: none; 
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    padding-right: 40px;
+    position: relative;
+}
+
+
+.create_store select::-ms-expand {
+    display: none; 
+}
+
+.create_store select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(39, 233, 181, 0.2);
+}
+
+
+.create_store option {
+    background-color: var(--secondary-bg);
+    color: var(--primary-text);
+}
+
+
+.create_store input[type="file"] {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--secondary-text);
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: all 0.3s;
+}
+
+.create_store input[type="file"]::file-selector-button {
+    padding: 10px 20px;
+    margin-right: 15px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(to right, var(--accent), #2bc4a0);
+    color: var(--primary-dark);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.create_store input[type="file"]::file-selector-button:hover {
+    transform: scale(1.05);
+    background: linear-gradient(to right, #2bc4a0, var(--accent));
+}

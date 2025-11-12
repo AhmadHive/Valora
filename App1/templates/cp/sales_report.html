@@ -1,0 +1,203 @@
+{% extends "cp/base_dashboard.html" %}
+{# إزالة سطر تحميل currency_filters #}
+
+{% block page_title %}
+<i class="bi bi-graph-up me-2"></i>تقارير المبيعات
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">نظرة عامة على المبيعات</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 col-sm-6 mb-4">
+                            <div class="card border-left-primary shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">مبيعات اليوم</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ sales_data_formatted.today }}</div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="bi bi-calendar-day fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6 mb-4">
+                            <div class="card border-left-success shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">آخر 7 أيام</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ sales_data_formatted.last_7_days }}</div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="bi bi-calendar-week fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6 mb-4">
+                            <div class="card border-left-info shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">آخر 30 يوم</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ sales_data_formatted.last_30_days }}</div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="bi bi-calendar-month fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6 mb-4">
+                            <div class="card border-left-warning shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">إجمالي المبيعات</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ sales_data_formatted.all_time }}</div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="bi bi-currency-dollar fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">مقارنة المبيعات حسب الفترة</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-bar">
+                        <canvas id="salesComparisonChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">تفاصيل المبيعات</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="salesTable" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>الفترة</th>
+                                    <th>عدد الطلبات</th>
+                                    <th>إجمالي المبيعات</th>
+                                    <th>متوسط قيمة الطلب</th>
+                                    <th>أفضل منتج</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>اليوم</td>
+                                    <td>{{ sales_details.today.orders }}</td>
+                                    <td>{{ sales_details_formatted.today.revenue }}</td>
+                                    <td>{{ sales_details_formatted.today.avg_order }}</td>
+                                    <td>{{ sales_details.today.top_product.product__name|default:"لا يوجد" }}</td>
+                                </tr>
+                                <tr>
+                                    <td>الأسبوع الحالي</td>
+                                    <td>{{ sales_details.week.orders }}</td>
+                                    <td>{{ sales_details_formatted.week.revenue }}</td>
+                                    <td>{{ sales_details_formatted.week.avg_order }}</td>
+                                    <td>{{ sales_details.week.top_product.product__name|default:"لا يوجد" }}</td>
+                                </tr>
+                                <tr>
+                                    <td>الشهر الحالي</td>
+                                    <td>{{ sales_details.month.orders }}</td>
+                                    <td>{{ sales_details_formatted.month.revenue }}</td>
+                                    <td>{{ sales_details_formatted.month.avg_order }}</td>
+                                    <td>{{ sales_details.month.top_product.product__name|default:"لا يوجد" }}</td>
+                                </tr>
+                                <tr>
+                                    <td>العام الحالي</td>
+                                    <td>{{ sales_details.all_time.orders }}</td>
+                                    <td>{{ sales_details_formatted.all_time.revenue }}</td>
+                                    <td>{{ sales_details_formatted.all_time.avg_order }}</td>
+                                    <td>{{ sales_details.all_time.top_product.product__name|default:"لا يوجد" }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // مخطط مقارنة المبيعات
+    var ctx = document.getElementById('salesComparisonChart').getContext('2d');
+    var salesComparisonChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['اليوم', 'آخر 7 أيام', 'آخر 30 يوم', 'إجمالي المبيعات'],
+            datasets: [{
+                label: 'المبيعات',
+                backgroundColor: 'rgba(78, 115, 223, 0.7)',
+                borderColor: 'rgba(78, 115, 223, 1)',
+                data: [
+                    {{ sales_data.today }},
+                    {{ sales_data.last_7_days }},
+                    {{ sales_data.last_30_days }},
+                    {{ sales_data.all_time }}
+                ],
+            }]
+        },
+        options: {
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return value + ' {{ currency }}';
+                        }
+                    }
+                }
+            },
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.dataset.label + ': ' + context.parsed.y + ' {{ currency }}';
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

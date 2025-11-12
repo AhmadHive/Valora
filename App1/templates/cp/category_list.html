@@ -1,0 +1,60 @@
+{% extends "cp/base.html" %}
+{% block page_title %}
+<i class="bi bi-grid me-2"></i>إدارة الفئات
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">الفئات</h4>
+    <a class="btn btn-success" href="{% url 'cp:category_add' store.slug %}">
+        <i class="bi bi-plus-circle me-1"></i> إضافة فئة
+    </a>
+</div>
+
+<div class="cp-card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th width="50">#</th>
+                    <th>الاسم</th>
+                    <th>الرابط</th>
+                    <th>الحالة</th>
+                    <th width="120" class="text-center">الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in categories %}
+                <tr>
+                    <td class="fw-medium">{{ forloop.counter }}</td>
+                    <td class="fw-medium">{{ c.name }}</td>
+                    <td class="text-muted">{{ c.slug }}</td>
+                    <td>
+                        {% if c.is_active %}
+                        <span class="badge bg-success">نشط</span>
+                        {% else %}
+                        <span class="badge bg-secondary">غير نشط</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-center">
+                        <a class="btn btn-sm btn-outline-primary me-1" href="{% url 'cp:category_edit' store.slug c.pk %}">
+                            <i class="bi bi-pencil"></i> تعديل
+                        </a>
+                        <a class="btn btn-sm btn-outline-danger" href="{% url 'cp:category_delete' store.slug c.pk %}">
+                            <i class="bi bi-trash"></i> حذف
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">
+                        <i class="bi bi-grid display-4 d-block mb-2"></i>
+                        لا توجد فئات
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

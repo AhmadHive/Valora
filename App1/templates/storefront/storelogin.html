@@ -1,0 +1,21 @@
+{% extends "storefront/base.html" %}
+{% block content %}
+<h2>Login to {{ store.name }}</h2>
+
+{% if messages %}
+  {% for message in messages %}
+    <p style="color:red">{{ message }}</p>
+  {% endfor %}
+{% endif %}
+
+<form method="post">
+    {% csrf_token %}
+    <label>Email:</label>
+    <input type="email" name="email" required><br>
+    <label>Password:</label>
+    <input type="password" name="password" required><br>
+    <button type="submit">Login</button>
+</form>
+
+<p>Don't have an account? <a href="{% url 'storefront:signup' store_slug=store.slug %}">Sign up</a></p>
+{% endblock %}
